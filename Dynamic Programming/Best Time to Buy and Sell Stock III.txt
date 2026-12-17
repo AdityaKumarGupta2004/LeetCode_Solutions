@@ -32,3 +32,6 @@ class Solution {
         return dp[0][1][2];
     }
 }
+
+
+code complexity: O(n*2*3) = O(n)
