@@ -1,0 +1,224 @@
+// // // class Solution {
+// // //     private boolean isPalindrome(
+// // //         String s, int left, int right
+// // //     ) {
+// // //         // Compares matching positions from both ends.
+// // //         while (left < right) {
+// // //             // A mismatch makes the range invalid.
+// // //             if (s.charAt(left) != s.charAt(right)) {
+// // //                 return false;
+// // //             }
+ 
+// // //             // Moves both pointers toward the center.
+// // //             left++;
+// // //             right--;
+// // //         }
+ 
+// // //         return true;
+// // //     }
+ 
+// // //     // Finds minimum pieces for one prefix.
+// // //     private int solve(String s, int end) {
+// // //         // An empty prefix needs no piece.
+// // //         if (end == 0) {
+// // //             return 0;
+// // //         }
+ 
+// // //         // The sentinel exceeds every possible piece count.
+// // //         int best = s.length() + 1;
+ 
+// // //         // Tries every possible final piece.
+// // //         for (int start = end - 1; start >= 0; start--) {
+// // //             // Only a palindrome can form a valid piece.
+// // //             if (isPalindrome(s, start, end - 1)) {
+// // //                 // The final palindrome adds one piece.
+// // //                 int current = 1 + solve(s, start);
+ 
+// // //                 // The smallest valid partition is retained.
+// // //                 best = Math.min(best, current);
+// // //             }
+// // //         }
+ 
+// // //         return best;
+// // //     }
+// // //     public int minCut(String s) {
+// // //          if (s.length() == 0) {
+// // //             return 0;
+// // //         }
+ 
+// // //         // The full prefix contains every character.
+// // //         int pieces = solve(s, s.length());
+ 
+// // //         // One fewer cut than pieces joins the partition.
+// // //         return pieces - 1;
+// // //     }
+// // // }
+
+// // class Solution {
+// //     // Checks whether one range is palindromic.
+// //     private boolean isPalindrome(
+// //         String s, int left, int right
+// //     ) {
+// //         // Compares matching positions from both ends.
+// //         while (left < right) {
+// //             // A mismatch makes the range invalid.
+// //             if (s.charAt(left) != s.charAt(right)) {
+// //                 return false;
+// //             }
+ 
+// //             // Moves both pointers toward the center.
+// //             left++;
+// //             right--;
+// //         }
+ 
+// //         return true;
+// //     }
+ 
+// //     // Finds and stores minimum prefix pieces.
+// //     private int solve(String s, int end, int[] dp) {
+// //         // An empty prefix needs no piece.
+// //         if (end == 0) {
+// //             return 0;
+// //         }
+ 
+// //         // A stored answer avoids repeated recursion.
+// //         if (dp[end] != -1) {
+// //             return dp[end];
+// //         }
+ 
+// //         // The sentinel exceeds every possible piece count.
+// //         int best = s.length() + 1;
+ 
+// //         // Tries every possible final piece.
+// //         for (int start = end - 1; start >= 0; start--) {
+// //             // Only a palindrome can form a valid piece.
+// //             if (isPalindrome(s, start, end - 1)) {
+// //                 // The final palindrome adds one piece.
+// //                 int current = 1 + solve(s, start, dp);
+ 
+// //                 // The smallest valid partition is retained.
+// //                 best = Math.min(best, current);
+// //             }
+// //         }
+ 
+// //         // The prefix answer is cached for later calls.
+// //         dp[end] = best;
+// //         return dp[end];
+// //     }
+ 
+// //     // Returns minimum cuts for the full string.
+// //     public int minCut(String s) {
+// //         // Empty input needs no cut.
+// //         if (s.length() == 0) {
+// //             return 0;
+// //         }
+ 
+// //         // Negative values mark uncalculated prefixes.
+// //         int[] dp = new int[s.length() + 1];
+// //         Arrays.fill(dp, -1);
+ 
+// //         // The full prefix contains every character.
+// //         int pieces = solve(s, s.length(), dp);
+ 
+// //         // One fewer cut than pieces joins the partition.
+// //         return pieces - 1;
+// //     }
+// // }
+// class Solution {
+//     // Returns minimum cuts with bottom-up tables.
+//     public int minCut(String s) {
+//         int n = s.length();
+ 
+//         // Empty input needs no cut.
+//         if (n == 0) {
+//             return 0;
+//         }
+ 
+//         // The table records every palindromic range.
+//         boolean[][] palindrome = new boolean[n][n];
+ 
+//         // Right-to-left order prepares inner ranges.
+//         for (int start = n - 1; start >= 0; start--) {
+//             // Every range beginning at start is checked.
+//             for (int end = start; end < n; end++) {
+//                 // Matching ends are required.
+//                 boolean sameEnds =
+//                     s.charAt(start) == s.charAt(end);
+ 
+//                 // Short ranges have no unresolved middle.
+//                 boolean shortRange = end - start <= 1;
+ 
+//                 // A valid middle completes the palindrome.
+//                 if (
+//                     sameEnds &&
+//                     (
+//                         shortRange ||
+//                         palindrome[start + 1][end - 1]
+//                     )
+//                 ) {
+//                     palindrome[start][end] = true;
+//                 }
+//             }
+//         }
+ 
+//         // Large values mark unfinished prefix states.
+//         int[] dp = new int[n + 1];
+//         Arrays.fill(dp, n + 1);
+ 
+//         // An empty prefix needs no piece.
+//         dp[0] = 0;
+ 
+//         // Prefixes are completed from short to long.
+//         for (int end = 1; end <= n; end++) {
+//             // Every possible final piece is considered.
+//             for (int start = 0; start < end; start++) {
+//                 // Only a palindrome can close the prefix.
+//                 if (palindrome[start][end - 1]) {
+//                     // The final palindrome adds one piece.
+//                     int current = dp[start] + 1;
+ 
+//                     // The smallest partition is retained.
+//                     dp[end] = Math.min(dp[end], current);
+//                 }
+//             }
+//         }
+ 
+//         // One fewer cut than pieces joins the partition.
+//         return dp[n] - 1;
+//     }
+// }
+class Solution {
+    // Returns minimum cuts with bottom-up tables.
+    public int minCut(String str) {
+int n = str.length();
+        int[] dp = new int[n + 1]; // size n + 1 so dp[n] is valid
+        dp[n] = 0;
+
+        for (int i = n - 1; i >= 0; i--) {
+            int minCost = Integer.MAX_VALUE;
+
+            // Partition str[i...j]
+            for (int j = i; j < n; j++) {
+                if (isPalindrome(i, j, str)) {
+                    int cost = 1 + dp[j + 1];
+                    minCost = Math.min(minCost, cost);
+                }
+            }
+
+            dp[i] = minCost;
+        }
+
+        return dp[0] - 1;
+    }
+
+    private static boolean isPalindrome(int left, int right, String str) {
+        while (left < right) {
+            if (str.charAt(left) != str.charAt(right)) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+        return true;
+    }
+}
