@@ -1,0 +1,48 @@
+class Solution {
+    private int helper(int i, int arr[], int k, int[] dp) {// memoization <- recurrence 
+        int n = arr.length;
+        if (dp[i] != 0)
+            return dp[i];
+        if (i == n)
+            return 0;
+        int len = 0;
+        int maxi = Integer.MIN_VALUE;
+        int ans = Integer.MIN_VALUE;
+
+        for (int j = i; j < Math.min(n, i + k); j++) {
+            len++;
+            maxi = Math.max(maxi, arr[j]);
+            int sum = maxi * len + helper(j + 1, arr, k, dp);
+            ans = Math.max(sum, ans);
+
+        }
+        dp[i] = ans;
+        return ans;
+    }
+
+    public int maxSumAfterPartitioning(int[] arr, int k) {
+
+        int n = arr.length;
+        int[] dp = new int[n + 1];
+        dp[n] = 0;
+        // return helper(0, arr, k, dp);
+
+        for (int i = n - 1; i >= 0; i--) {// tabulation 
+            int len = 0;
+            int maxi = Integer.MIN_VALUE;
+            int ans = Integer.MIN_VALUE;
+
+            for (int j = i; j < Math.min(n, i + k); j++) {
+                len++;
+                maxi = Math.max(maxi, arr[j]);
+                int sum = maxi * len + dp[j + 1];
+                ans = Math.max(sum, ans);
+
+            }
+            dp[i] = ans;
+        }
+
+        return dp[0];
+
+    }
+}
